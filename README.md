@@ -2,7 +2,7 @@
 
 This is a Zig package which provides a subset of XCode frameworks that are needed to compile games/applications for e.g. macOS.
 
-The package is small (~102MB), generally just what Mach engine itself and a few other projects need for e.g. audio and graphics.
+The package is small (~27MB compressed), generally just what Mach engine itself and a few other projects need for e.g. audio and graphics.
 
 All symlinks are realized to their actual file contents to improve compatibility with Windows, which has extremely poor symlink support.
 
