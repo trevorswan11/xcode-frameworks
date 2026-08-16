@@ -39,6 +39,7 @@ cp -R $frameworks/CFNetwork.framework ./Frameworks/CFNetwork.framework
 cp -R $frameworks/ApplicationServices.framework ./Frameworks/ApplicationServices.framework
 cp -R $frameworks/ImageIO.framework ./Frameworks/ImageIO.framework
 cp -R $frameworks/Symbols.framework ./Frameworks/Symbols.framework
+cp -R $frameworks/SystemConfiguration.framework ./Frameworks/SystemConfiguration.framework
 
 # Audio frameworks
 cp -R $frameworks/AudioToolbox.framework ./Frameworks/AudioToolbox.framework
@@ -153,6 +154,7 @@ copy_ios_sdk() {
     cp -R "$frameworks/CoreServices.framework"     "$dest_dir/Frameworks/CoreServices.framework"
     cp -R "$frameworks/ImageIO.framework"          "$dest_dir/Frameworks/ImageIO.framework"
     cp -R "$frameworks/Symbols.framework"          "$dest_dir/Frameworks/Symbols.framework"
+    cp -R "$frameworks/SystemConfiguration.framework" "$dest_dir/Frameworks/SystemConfiguration.framework"
 
     # UI
     cp -R "$frameworks/UIKit.framework"            "$dest_dir/Frameworks/UIKit.framework"
