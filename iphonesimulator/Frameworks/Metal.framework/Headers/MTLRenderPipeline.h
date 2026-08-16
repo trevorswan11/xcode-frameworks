@@ -13,6 +13,7 @@
 #import <Metal/MTLArgument.h>
 #import <Metal/MTLFunctionConstantValues.h>
 #import <Metal/MTLPipeline.h>
+#import <Metal/MTLAllocation.h>
 
 
 #import <Metal/MTLLinkedFunctions.h>
@@ -37,10 +38,10 @@ typedef NS_ENUM(NSUInteger, MTLBlendFactor) {
     MTLBlendFactorOneMinusBlendColor = 12,
     MTLBlendFactorBlendAlpha = 13,
     MTLBlendFactorOneMinusBlendAlpha = 14,
-    MTLBlendFactorSource1Color              API_AVAILABLE(macos(10.12), ios(10.11)) = 15,
-    MTLBlendFactorOneMinusSource1Color      API_AVAILABLE(macos(10.12), ios(10.11)) = 16,
-    MTLBlendFactorSource1Alpha              API_AVAILABLE(macos(10.12), ios(10.11)) = 17,
-    MTLBlendFactorOneMinusSource1Alpha      API_AVAILABLE(macos(10.12), ios(10.11)) = 18,
+    MTLBlendFactorSource1Color              API_AVAILABLE(macos(10.12), ios(11.0)) = 15,
+    MTLBlendFactorOneMinusSource1Color      API_AVAILABLE(macos(10.12), ios(11.0)) = 16,
+    MTLBlendFactorSource1Alpha              API_AVAILABLE(macos(10.12), ios(11.0)) = 17,
+    MTLBlendFactorOneMinusSource1Alpha      API_AVAILABLE(macos(10.12), ios(11.0)) = 18,
 } API_AVAILABLE(macos(10.11), ios(8.0));
 
 typedef NS_ENUM(NSUInteger, MTLBlendOperation) {
@@ -49,6 +50,7 @@ typedef NS_ENUM(NSUInteger, MTLBlendOperation) {
     MTLBlendOperationReverseSubtract = 2,
     MTLBlendOperationMin = 3,
     MTLBlendOperationMax = 4,
+
 } API_AVAILABLE(macos(10.11), ios(8.0));
 
 typedef NS_OPTIONS(NSUInteger, MTLColorWriteMask) {
@@ -57,7 +59,7 @@ typedef NS_OPTIONS(NSUInteger, MTLColorWriteMask) {
     MTLColorWriteMaskGreen = 0x1 << 2,
     MTLColorWriteMaskBlue  = 0x1 << 1,
     MTLColorWriteMaskAlpha = 0x1 << 0,
-    MTLColorWriteMaskAll   = 0xf
+    MTLColorWriteMaskAll   = 0xf,
 } API_AVAILABLE(macos(10.11), ios(8.0));
 
 typedef NS_ENUM(NSUInteger, MTLPrimitiveTopologyClass) {
@@ -128,7 +130,7 @@ MTL_EXPORT API_AVAILABLE(macos(10.11), ios(8.0))
 @end
 
 
-MTL_EXPORT API_AVAILABLE(macos(10.11), ios(8.0))
+MTL_EXPORT API_AVAILABLE(macos(10.11), ios(8.0)) NS_SWIFT_SENDABLE
 @interface MTLRenderPipelineReflection : NSObject
 
 @property (nonnull, readonly) NSArray <id<MTLBinding>> *vertexBindings API_AVAILABLE(macos(13.0), ios(16.0));
@@ -159,7 +161,7 @@ MTL_EXPORT API_AVAILABLE(macos(10.11), ios(8.0))
 @property (readwrite, nonatomic, getter = isRasterizationEnabled) BOOL rasterizationEnabled;
 
 
-@property (readwrite, nonatomic) NSUInteger maxVertexAmplificationCount API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4));
+@property (readwrite, nonatomic) NSUInteger maxVertexAmplificationCount API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4), tvos(16.0));
 
 @property (readonly) MTLRenderPipelineColorAttachmentDescriptorArray *colorAttachments;
 
@@ -231,28 +233,28 @@ MTL_EXPORT API_AVAILABLE(macos(10.11), ios(8.0))
  @abstract This flag makes this pipeline support creating a new pipeline by adding binary functions.
  */
 @property (readwrite, nonatomic) BOOL supportAddingVertexBinaryFunctions
-API_AVAILABLE(macos(12.0), ios(15.0));
+API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @property supportFragmentAddingBinaryFunctions
  @abstract This flag makes this pipeline support creating a new pipeline by adding binary functions.
  */
 @property (readwrite, nonatomic) BOOL supportAddingFragmentBinaryFunctions
-API_AVAILABLE(macos(12.0), ios(15.0));
+API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @property maxVertexCallStackDepth
  @abstract The maximum depth of the call stack in stack frames from the shader. Defaults to 1 additional stack frame.
  */
 @property (readwrite, nonatomic) NSUInteger maxVertexCallStackDepth
-API_AVAILABLE(macos(12.0), ios(15.0));
+API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @property maxFragmentCallStackDepth
  @abstract The maximum depth of the call stack in stack frames from the shader. Defaults to 1 additional stack frame.
  */
 @property (readwrite, nonatomic) NSUInteger maxFragmentCallStackDepth
-API_AVAILABLE(macos(12.0), ios(15.0));
+API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 
 
@@ -262,9 +264,16 @@ API_AVAILABLE(macos(12.0), ios(15.0));
  */
 - (void)reset;
 
+/*!
+ @property shaderValidation
+ @abstract Toggle that determines whether Metal Shader Validation should be enabled or disabled for the pipeline.
+ @discussion The value can be overridden using `MTL_SHADER_VALIDATION_ENABLE_PIPELINES` or `MTL_SHADER_VALIDATION_DISABLE_PIPELINES` Environment Variables.
+ */
+@property (readwrite, nonatomic) MTLShaderValidation shaderValidation API_AVAILABLE(macos(15.0), ios(18.0));
+
 @end
 
-MTL_EXPORT API_AVAILABLE(macos(12.0), ios(15.0))
+MTL_EXPORT API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0))
 @interface MTLRenderPipelineFunctionsDescriptor : NSObject <NSCopying>
 
 /*!
@@ -286,17 +295,38 @@ MTL_EXPORT API_AVAILABLE(macos(12.0), ios(15.0))
 @property (nullable, nonatomic, copy) NSArray<id<MTLFunction>> *tileAdditionalBinaryFunctions;
 @end
 
+@class MTL4RenderPipelineBinaryFunctionsDescriptor;
+@class MTL4PipelineDescriptor;
+
 /*!
  @protocol MTLRenderPipelineState
  @abstract MTLRenderPipelineState represents a compiled render pipeline
  
  @discussion MTLRenderPipelineState is a compiled render pipeline and can be set on a MTLRenderCommandEncoder.
  */
-API_AVAILABLE(macos(10.11), ios(8.0))
-@protocol MTLRenderPipelineState <NSObject>
+API_AVAILABLE(macos(10.11), ios(8.0)) NS_SWIFT_SENDABLE
+@protocol MTLRenderPipelineState <MTLAllocation, NSObject>
 
 @property (nullable, readonly) NSString *label;
 @property (readonly) id <MTLDevice> device;
+
+/// Obtains a reflection object for this render pipeline.
+///
+/// When you create the pipeline through an ``MTLDevice`` instance, reflection is `nil`.
+@property (nullable, readonly) MTLRenderPipelineReflection* reflection API_AVAILABLE(macos(26.0), ios(26.0));
+
+/// Obtains a function handle for the a specific function this pipeline links at the Metal IR level.
+///
+/// - Parameters:
+///   - name: A string containing the name of the function.
+///   - stage: The shader stage that uses the function.
+///
+/// - Returns: a function handle representing the function if present, otherwise `nil`.
+- (nullable id<MTLFunctionHandle>)functionHandleWithName:(NSString*)name
+                                                   stage:(MTLRenderStages)stage API_AVAILABLE(macos(26.0), ios(26.0));
+
+
+
 
 /*!
  @property maxTotalThreadsPerThreadgroup
@@ -373,25 +403,32 @@ API_AVAILABLE(macos(10.11), ios(8.0))
  @method functionHandleWithFunction:stage:
  @brief Gets the function handle for the specified function on the specified stage of the pipeline.
  */
-- (nullable id<MTLFunctionHandle>)functionHandleWithFunction:(id<MTLFunction>)function stage:(MTLRenderStages)stage API_AVAILABLE(macos(12.0), ios(15.0));
+- (nullable id<MTLFunctionHandle>)functionHandleWithFunction:(id<MTLFunction>)function stage:(MTLRenderStages)stage API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @method newVisibleFunctionTableWithDescriptor:stage:
  @brief Allocate a visible function table for the specified stage of the pipeline with the provided descriptor.
  */
-- (nullable id<MTLVisibleFunctionTable>)newVisibleFunctionTableWithDescriptor:(MTLVisibleFunctionTableDescriptor * __nonnull)descriptor stage:(MTLRenderStages)stage API_AVAILABLE(macos(12.0), ios(15.0));
+- (nullable id<MTLVisibleFunctionTable>)newVisibleFunctionTableWithDescriptor:(MTLVisibleFunctionTableDescriptor * __nonnull)descriptor stage:(MTLRenderStages)stage API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @method newIntersectionFunctionTableWithDescriptor:stage:
  @brief Allocate an intersection function table for the specified stage of the pipeline with the provided descriptor.
  */
-- (nullable id <MTLIntersectionFunctionTable>)newIntersectionFunctionTableWithDescriptor:(MTLIntersectionFunctionTableDescriptor * _Nonnull)descriptor stage:(MTLRenderStages)stage API_AVAILABLE(macos(12.0), ios(15.0));
+- (nullable id <MTLIntersectionFunctionTable>)newIntersectionFunctionTableWithDescriptor:(MTLIntersectionFunctionTableDescriptor * _Nonnull)descriptor stage:(MTLRenderStages)stage API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @method newRenderPipelineStateWithAdditionalBinaryFunctions:error:
  @brief Allocate a new render pipeline state by adding binary functions for each stage of this pipeline state.
  */
-- (nullable id <MTLRenderPipelineState>)newRenderPipelineStateWithAdditionalBinaryFunctions:(nonnull MTLRenderPipelineFunctionsDescriptor *)additionalBinaryFunctions error:(__autoreleasing NSError **)error API_AVAILABLE(macos(12.0), ios(15.0));
+- (nullable id <MTLRenderPipelineState>)newRenderPipelineStateWithAdditionalBinaryFunctions:(nonnull MTLRenderPipelineFunctionsDescriptor *)additionalBinaryFunctions error:(__autoreleasing NSError **)error API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
+
+/*!
+ @property shaderValidation
+ @abstract Current state of Shader Validation for the pipeline.
+ */
+@property (readonly, nonatomic) MTLShaderValidation shaderValidation API_AVAILABLE(macos(15.0), ios(18.0));
+
 
 @end
 
@@ -495,17 +532,25 @@ MTL_EXPORT API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(11.0), tvos(14.5))
  @abstract This flag makes this pipeline support creating a new pipeline by adding binary functions.
  */
 @property (readwrite, nonatomic) BOOL supportAddingBinaryFunctions
-API_AVAILABLE(macos(12.0), ios(15.0));
+API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @property maxCallStackDepth
  @abstract The maximum depth of the call stack in stack frames from the tile function. Defaults to 1 additional stack frame.
  */
 @property (readwrite, nonatomic) NSUInteger maxCallStackDepth
-API_AVAILABLE(macos(12.0), ios(15.0));
+API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 
 - (void)reset;
+
+/*!
+ @property shaderValidation
+ @abstract Toggle that determines whether Metal Shader Validation should be enabled or disabled for the pipeline.
+ @discussion The value can be overridden using `MTL_SHADER_VALIDATION_ENABLE_PIPELINES` or `MTL_SHADER_VALIDATION_DISABLE_PIPELINES` Environment Variables.
+ */
+@property (readwrite, nonatomic) MTLShaderValidation shaderValidation API_AVAILABLE(macos(15.0), ios(18.0));
+
 
 @end
 
@@ -680,7 +725,15 @@ MTL_EXPORT API_AVAILABLE(macos(13.0), ios(16.0))
  @abstract Whether this pipeline will support being used by commands in an indirect command buffer.
  @discussion The default value is NO.
  */
-@property (readwrite, nonatomic) BOOL supportIndirectCommandBuffers API_AVAILABLE(macos(14.0), ios(17.0));
+@property (readwrite, nonatomic) BOOL supportIndirectCommandBuffers API_AVAILABLE(macos(14.0), ios(17.0), tvos(18.1), visionos(2.1));
+
+/*!
+ @property binaryArchives
+ @abstract The set of MTLBinaryArchive to search for compiled code when creating the pipeline state.
+ @discussion Accelerate pipeline state creation by providing archives of compiled code such that no compilation needs to happen on the fast path.
+ @see MTLBinaryArchive
+ */
+@property (readwrite, nullable, nonatomic, copy) NSArray<id<MTLBinaryArchive>> *binaryArchives API_AVAILABLE(macos(15.0), ios(18.0));
 
 
 /*!
@@ -709,6 +762,14 @@ MTL_EXPORT API_AVAILABLE(macos(13.0), ios(16.0))
  @abstract Restore all mesh pipeline descriptor properties to their default values.
  */
 - (void)reset;
+
+/*!
+ @property shaderValidation
+ @abstract Toggle that determines whether Metal Shader Validation should be enabled or disabled for the pipeline.
+ @discussion The value can be overridden using `MTL_SHADER_VALIDATION_ENABLE_PIPELINES` or `MTL_SHADER_VALIDATION_DISABLE_PIPELINES` Environment Variables.
+ */
+@property (readwrite, nonatomic) MTLShaderValidation shaderValidation API_AVAILABLE(macos(15.0), ios(18.0));
+
 
 @end
 

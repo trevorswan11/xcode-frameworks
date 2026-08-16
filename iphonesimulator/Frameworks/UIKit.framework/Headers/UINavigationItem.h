@@ -25,7 +25,7 @@ typedef NS_ENUM(NSInteger, UINavigationItemLargeTitleDisplayMode) {
     UINavigationItemLargeTitleDisplayModeNever,
     /// Always use a large title when this item is topmost. If there is a back button present, this will revert to `Always`. Leading & center items will move to the overflow menu if present.
     UINavigationItemLargeTitleDisplayModeInline API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(tvos, watchos),
-} NS_SWIFT_NAME(UINavigationItem.LargeTitleDisplayMode);
+} NS_SWIFT_NAME(UINavigationItem.LargeTitleDisplayMode) API_UNAVAILABLE(watchos);
 
 typedef NS_ENUM(NSInteger, UINavigationItemBackButtonDisplayMode) {
     /// Default mode, uses an appropriate title, followed by a generic title (typically 'Back'), then no title.
@@ -34,15 +34,23 @@ typedef NS_ENUM(NSInteger, UINavigationItemBackButtonDisplayMode) {
     UINavigationItemBackButtonDisplayModeGeneric = 1,
     /// Don't use a title, just the back button indicator image.
     UINavigationItemBackButtonDisplayModeMinimal = 2,
-} NS_SWIFT_NAME(UINavigationItem.BackButtonDisplayMode);
+} NS_SWIFT_NAME(UINavigationItem.BackButtonDisplayMode) API_UNAVAILABLE(watchos);
 
 typedef NS_ENUM(NSInteger, UINavigationItemSearchBarPlacement) {
     /// The navigation bar will choose a placement for the search bar that is appropriate for the current layout
     UINavigationItemSearchBarPlacementAutomatic,
     /// The navigation bar will place the search bar inline with other content, on the trailing edge.
-    UINavigationItemSearchBarPlacementInline,
+    /// On iPhone, when the navigation bar belongs to a UINavigationController, the search bar may be integrated into the toolbar.
+    UINavigationItemSearchBarPlacementIntegrated API_AVAILABLE(ios(26.0), visionos(26.0)) API_UNAVAILABLE(tvos, watchos),
     /// The navigation bar will place the search bar vertically stacked with other content.
     UINavigationItemSearchBarPlacementStacked,
+    /// Placement is the same as Integrated, except that in regular width on iPad, the search bar is centered in the navigation bar.
+    /// Only respected when used in a view controller that is a descendant of a tab bar controller or when using a navigation item style that requires a leading aligned title
+    UINavigationItemSearchBarPlacementIntegratedCentered API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos, visionos),
+    /// Placement is the same as Integrated, except that the inactive search bar is always shown as a button even when space permits a search field.
+    UINavigationItemSearchBarPlacementIntegratedButton API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos, visionos),
+    UINavigationItemSearchBarPlacementInline API_DEPRECATED_WITH_REPLACEMENT("UINavigationItemSearchBarPlacementIntegrated", ios(16.0, 26.0)) API_UNAVAILABLE(tvos, watchos)
+        = UINavigationItemSearchBarPlacementIntegrated,
 } API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 
 typedef NS_ENUM(NSInteger, UINavigationItemStyle) {
@@ -79,7 +87,7 @@ UIKIT_EXTERN API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI
 @end
 
 
-UIKIT_EXTERN API_AVAILABLE(ios(2.0)) NS_SWIFT_UI_ACTOR
+UIKIT_EXTERN API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR
 @interface UINavigationItem : NSObject <NSCoding>
 
 - (instancetype)initWithTitle:(NSString *)title NS_DESIGNATED_INITIALIZER;
@@ -87,20 +95,71 @@ UIKIT_EXTERN API_AVAILABLE(ios(2.0)) NS_SWIFT_UI_ACTOR
 
 /// Title when topmost on the stack. default is nil
 @property (nonatomic, readwrite, copy, nullable) NSString *title;
+
+/// An attributed string that is rendered as the title in the navigation bar.
+///
+/// If `titleView` is non-nil, this property is ignored.
+@property (nonatomic, copy, nullable) NSAttributedString *attributedTitle API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos) NS_REFINED_FOR_SWIFT;
+
 /// Custom view to use in lieu of a title. May be sized horizontally. Only used when item is topmost on the stack.
 @property (nonatomic, readwrite, strong, nullable) UIView *titleView;
+
+/// A string to display as the subtitle in the navigation bar.
+///
+/// If `attributedSubtitle` is `non-nil`, this property just returns the `String`
+/// representation of the `attributedString`.
+/// If `subtitleView` is non-nil, this property is ignored.
+@property (nonatomic, copy, nullable) NSString *subtitle API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos);
+
+/// An attributed string to display as the subtitle in the navigation bar.
+///
+/// If non-nil, this property takes precedence over the `subtitle` property.
+/// If `subtitleView` is non-nil, this property is ignored.
+/// If `titleView` is non-nil, this property is ignored.
+@property (nonatomic, copy, nullable) NSAttributedString *attributedSubtitle API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos) NS_REFINED_FOR_SWIFT;
+
+/// A custom view to display below the title in the navigation bar.
+///
+/// If non-nil, this property takes precedence over the `subtitle` and `attributedSubtitle` properties.
+/// The view's layout constraints will determine its size, or the view may override `sizeThatFits(_:)`
+/// to return its desired size.
+@property (nonatomic, copy, nullable) UIView *subtitleView API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos);
+
+/// String to be used as the large title.
+///
+/// When `nil`, the navigation bar will use the navigation item's current title.
+@property (nonatomic, copy, nullable) NSString *largeTitle API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos);
+
+/// String to be rendered below the large title.
+///
+/// When `nil`, the navigation bar will fall back to the `subtitle`.
+@property (nonatomic, copy, nullable) NSString *largeSubtitle API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos);
+
+/// An attributed string to be rendered below the large title.
+///
+/// When `nil`, the navigation bar will fall back to the `largeSubtitle`.
+/// If a `largeSubtitleView` is set, this property is ignored.
+@property (nonatomic, copy, nullable) NSAttributedString *largeAttributedSubtitle API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos) NS_REFINED_FOR_SWIFT;
+
+/// A custom view to display below the large title.
+/// 
+/// When non-nil, this takes precedence over any other subtitle.
+/// The view's layout constraints will determine its size, or the view may override `sizeThatFits(_:)`
+/// to return its desired size.
+@property (nonatomic, strong, nullable) UIView *largeSubtitleView API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos) API_UNAVAILABLE(visionos);
+
 /// Explanatory text to display above the navigation bar buttons.
 @property (nonatomic, readwrite, copy, nullable) NSString *prompt API_UNAVAILABLE(tvos);
 
 /// Bar button item to use for the back button when this item is the navigation bar's backItem.
 @property (nonatomic, readwrite, strong, nullable) UIBarButtonItem *backBarButtonItem API_UNAVAILABLE(tvos);
 /// Title to use when this item is the navigation bar's backItem. Default is nil. backBarButtonItem takes precedence if both are specified.
-@property (nonatomic, readwrite, copy, nullable) NSString *backButtonTitle API_AVAILABLE(ios(11.0));
+@property (nonatomic, readwrite, copy, nullable) NSString *backButtonTitle API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos);
 /// If YES, this navigation item will hide the back button when it's on top of the stack.
 @property (nonatomic, readwrite, assign) BOOL hidesBackButton API_UNAVAILABLE(tvos);
 - (void)setHidesBackButton:(BOOL)hidesBackButton animated:(BOOL)animated API_UNAVAILABLE(tvos);
 /// Controls how the back button sources its title.
-@property (nonatomic, readwrite, assign) UINavigationItemBackButtonDisplayMode backButtonDisplayMode API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos);
+@property (nonatomic, readwrite, assign) UINavigationItemBackButtonDisplayMode backButtonDisplayMode API_AVAILABLE(ios(14.0)) API_UNAVAILABLE(tvos, watchos);
 
 /// Replaces the back action for the navigation bar. if a back button is naturally present, this replaces only its action, otherwise a back button will be synthesized with the image or title from the action.
 @property (nonatomic, readwrite, copy, nullable) UIAction *backAction API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
@@ -165,17 +224,17 @@ UIKIT_EXTERN API_AVAILABLE(ios(2.0)) NS_SWIFT_UI_ACTOR
 @property (nonatomic, readonly, strong, nullable) id<UIPopoverPresentationControllerSourceItem> overflowPresentationSource API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 
 /// When UINavigationBar.prefersLargeTitles=YES, this property controls when the larger out-of-line title is displayed. If prefersLargeTitles=NO, this property has no effect. The default value is Automatic.
-@property (nonatomic, readwrite, assign) UINavigationItemLargeTitleDisplayMode largeTitleDisplayMode API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos);
+@property (nonatomic, readwrite, assign) UINavigationItemLargeTitleDisplayMode largeTitleDisplayMode API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 
 /// Controls how content defined by this item is laid out in the navigation bar.
 @property (nonatomic, readwrite, assign) UINavigationItemStyle style API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 
 /// A view controller that will be shown inside of a navigation controller can assign a UISearchController to this property to display the search controller’s search bar in its containing navigation controller’s navigation bar.
-@property (nonatomic, readwrite, strong, nullable) UISearchController *searchController API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos);
+@property (nonatomic, readwrite, strong, nullable) UISearchController *searchController API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 
 /// If this property is true (the default), the searchController’s search bar will hide as the user scrolls in the top view controller’s scroll view. If false, the search bar will remain visible and pinned underneath the navigation bar.
-/// Not appicable and ignored for UINavigationItemSearchBarPlacementInline
-@property (nonatomic, readwrite, assign) BOOL hidesSearchBarWhenScrolling API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(tvos);
+/// Not applicable and ignored for `UINavigationItemSearchBarPlacementIntegrated`
+@property (nonatomic, readwrite, assign) BOOL hidesSearchBarWhenScrolling API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos) API_UNAVAILABLE(tvos);
 
 /// The preferred search bar placement, when a search controller is assigned to this item.
 @property (nonatomic, readwrite, assign) UINavigationItemSearchBarPlacement preferredSearchBarPlacement API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
@@ -183,14 +242,34 @@ UIKIT_EXTERN API_AVAILABLE(ios(2.0)) NS_SWIFT_UI_ACTOR
 /// The realized placement. Only valid if a search controller has been assigned to this item.
 @property (nonatomic, readonly, assign)  UINavigationItemSearchBarPlacement searchBarPlacement API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
 
+/// When `searchBarPlacement` is `.integrated` or `.integratedButton` and a search controller is present, use this bar button item in the view controller's `toolbarItems` to control the placement of the search bar among them when the search bar is appearing in the UIToolbar on iPhone.
+/// Without this bar button item, the positioning for the search bar defaults to trailingmost for the UIToolbar case.
+/// This bar button item will be ignored during toolbar layout if `searchController` is `nil`.
+/// UIBarButtonItemGroup will throw an NSInvalidArgumentException when this bar button item is included in its initialization.
+/// UINavigationItem will throw an NSInvalidArgumentException when this bar button item is included in leftBarButtonItems or rightBarButtonItems.
+@property (nonatomic, readonly, strong) UIBarButtonItem *searchBarPlacementBarButtonItem API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos, visionos);
+
+/// Defaults to `YES`
+/// Set to `NO` to prevent the search bar from being placed among other UIToolbar items on iPhone
+@property (nonatomic) BOOL searchBarPlacementAllowsToolbarIntegration API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos, visionos);
+
+/// `AllowsExternalIntegration` means that something at a higher scope may take the search bar and integrate it somewhere other than the navigation bar (or toolbar) directly associated with this navigation item.
+/// On iOS 26, UISplitViewController uses this to allow Mac-like placement of the search bar on iPad.
+/// Defaults to `NO`
+/// Set to `YES` to allow the containing UISplitViewController to place the search bar in the navigation bar for the trailingmost column independent of the column used for this view controller.
+/// Ignored when `searchController` is `nil`, when `searchBarPlacement` is `.stacked`, or when not contained in a UISplitViewController.
+/// When the top view controller's navigation item has this property set to `YES` in more than one column at the same time, only one will be respected; the columns are checked in order of `.inspector`, `.secondary`, `.supplementary`, `.primary`
+/// If the search bar has a scope bar, the scope bar will not be moved into a different column.
+@property (nonatomic) BOOL searchBarPlacementAllowsExternalIntegration API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(tvos, watchos, visionos);
+
 ///  When set and this item is topmost, overrides the hosting navigation bar's standardAppearance. See UINavigationBar.standardAppearance for further details.
-@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *standardAppearance API_AVAILABLE(ios(13.0), tvos(13.0));
+@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *standardAppearance API_AVAILABLE(ios(13.0), tvos(13.0)) API_UNAVAILABLE(watchos);
 ///  When set and this item is topmost, overrides the hosting navigation bar's compactAppearance. See UINavigationBar.compactAppearance for further details.
-@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *compactAppearance API_AVAILABLE(ios(13.0));
+@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *compactAppearance API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 ///  When set and this item is topmost, overrides the hosting navigation bar's scrollEdgeAppearance. See UINavigationBar.scrollEdgeAppearance for further details.
-@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *scrollEdgeAppearance API_AVAILABLE(ios(13.0));
+@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *scrollEdgeAppearance API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos);
 ///  When set and this item is topmost, overrides the hosting navigation bar's compactScrollEdgeAppearance. See UINavigationBar.h for further details.
-@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *compactScrollEdgeAppearance API_AVAILABLE(ios(15.0));
+@property (nonatomic, readwrite, copy, nullable) UINavigationBarAppearance *compactScrollEdgeAppearance API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(watchos);
 @end
 
 NS_HEADER_AUDIT_END(nullability, sendability)

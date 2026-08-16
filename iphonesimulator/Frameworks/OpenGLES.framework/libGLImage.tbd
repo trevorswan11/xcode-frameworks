@@ -1,11 +1,9 @@
 --- !tapi-tbd
 tbd-version:     4
-targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
 install-name:    '/System/Library/Frameworks/OpenGLES.framework/libGLImage.dylib'
 exports:
-  - targets:         [ i386-ios-simulator ]
-    symbols:         [ _gl_mallocZone ]
-  - targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
     symbols:         [ _glgCompress, _glgConvertPixelHeightToBlocks, _glgConvertPixelWidthToBlocks, 
                        _glgConvertPixels, _glgConvertType, _glgCreateProcessor, _glgDecompress, 
                        _glgDestroyProcessor, _glgGetCompressedBlockBytes, _glgGetCompressedBlockHeight, 

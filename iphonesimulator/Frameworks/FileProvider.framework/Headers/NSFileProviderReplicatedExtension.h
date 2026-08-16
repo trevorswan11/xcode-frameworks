@@ -14,10 +14,9 @@
 #import <FileProvider/NSFileProviderActions.h>
 #import <FileProvider/NSFileProviderRequest.h>
 #import <FileProvider/NSFileProviderModifyItemOptions.h>
+#import <FileProvider/NSFileProviderDomain.h>
 
 NS_ASSUME_NONNULL_BEGIN
-
-@class NSFileProviderDomain;
 
 #pragma mark - Options
 
@@ -234,10 +233,17 @@ FILEPROVIDER_API_AVAILABILITY_V3_IOS
  - downloads. The system has a per-domain limit on the number of concurrent calls to fetchContents and similar calls.
    That limit is configurable by setting the NSExtensionFileProviderDownloadPipelineDepth key to an integer
    value (between 1 and 128) in the Info.plist of the extension.
+   The configuration key is honored starting in macOS 11.0 and iOS 16.0.
  - uploads. The system has a per-domain limit on the number of concurrent calls to createItemBasedOnTemplate and
-   modifyItem when the call includes new content to be uploaded. That limit is configurable by setting the
-   NSExtensionFileProviderUploadPipelineDepth key to an integer value (between 1 and 128) in the Info.plist
-   of the extension.
+   modifyItem when the call includes new content to be uploaded.
+   That limit is configurable by setting the NSExtensionFileProviderUploadPipelineDepth key to an integer value
+   (between 1 and 128) in the Info.plist of the extension.
+   The configuration key is honored starting in macOS 12.0 and iOS 16.0.
+ - metadata-only uploads. The system has a per-domain limit on the number of concurrent calls to createItemBasedOnTemplate
+   and modifyItem when the call does not include new content to be uploaded.
+   That limit is configurable by setting the NSExtensionFileProviderMetadataOnlyUploadPipelineDepth key to an
+   integer value (between 1 and 128) in the Info.plist of the extension.
+   The configuration key is honored starting in macOS 15.0 and iOS 18.0.
  */
 FILEPROVIDER_API_AVAILABILITY_V3_IOS
 @protocol NSFileProviderReplicatedExtension <NSObject, NSFileProviderEnumerating>
@@ -540,12 +546,12 @@ FILEPROVIDER_API_AVAILABILITY_V3_IOS
  collision, by renaming one of the colliding items. When the collision is resolved,
  the system will call createItemBasedOnTemplate again.
 
- The extension can also report the NSFileProviderErrorNotAuthenticated,
- NSFileProviderErrorServerUnreachable, NSFileProviderErrorInsufficientQuota
- or NSFileProviderErrorCannotSynchronize in case the modification cannot be applied
- because of the current state of the system / domain. In that case, the system will
- present an appropriate error message and back off until the next time it is signalled.
- The provider can signal the error resolution by calling signalErrorResolved:completionHandler:.
+ The extension can also report NSFileProviderErrorNotAuthenticated,
+ NSFileProviderErrorCannotSynchronize, or NSFileProviderErrorExcludedFromSync,
+ in case the modification cannot be applied because of the current state of the
+ system / domain. In that case, the system will present an appropriate error message
+ and back off until the next time it is signalled. The provider can signal the error
+ resolution by calling signalErrorResolved:completionHandler:.
 
  Any other error, including crashes of the extension process, will be considered to be transient
  and will cause the creation to be retried.
@@ -654,8 +660,9 @@ NS_SWIFT_NAME(createItem(basedOn:fields:contents:options:request:completionHandl
  fetchContents to retrieve the new contents and replace them on disk.
 
  The `baseVersion` might contain one or both component set to
- `NSFileProviderItemVersionComponentZero` in case there has never been a version for
- which the item on disk and the item in the provider were known to be in sync.
+ `+[NSFileProviderItemVersion beforeFirstSyncComponent]`, in case
+ there has never been a version for which the item on disk and the item in the provider
+ were known to be in sync.
 
  Structural consistency and Cycle handling:
  ------------------------------------------
@@ -716,12 +723,17 @@ NS_SWIFT_NAME(createItem(basedOn:fields:contents:options:request:completionHandl
  the colliding items. When the collision is resolved, the system will call
  modifyItem again.
 
- The extension can also report the NSFileProviderErrorNotAuthenticated,
- NSFileProviderErrorServerUnreachable, NSFileProviderErrorInsufficientQuota
- or NSFileProviderErrorCannotSynchronize in case the modification cannot be applied
- because of the current state of the system / domain. In that case, the system will
- present an appropriate error message and back off until the next time it is signalled.
- The provider can signal the error resolution by calling signalErrorResolved:completionHandler:.
+ In case the NSFileProviderModifyItemFailOnConflict option is passed, the provider should
+ fail the modification if the baseVersion does not match the version on the server. It
+ will be up to the system to merge the conflict and call modifyItem again with an
+ updated baseVersion.
+
+ The extension can also report NSFileProviderErrorNotAuthenticated,
+ NSFileProviderErrorCannotSynchronize, or NSFileProviderErrorExcludedFromSync,
+ in case the modification cannot be applied because of the current state of the
+ system / domain. In that case, the system will present an appropriate error message
+ and back off until the next time it is signalled. The provider can signal the error
+ resolution by calling signalErrorResolved:completionHandler:.
 
  Any other error, including crashes of the extension process, will be considered to be transient
  and will cause the modification to be retried.
@@ -1323,6 +1335,36 @@ FILEPROVIDER_API_AVAILABILITY_V4_1
                                                                    NSFileProviderMaterializationFlags flags,
                                                                    NSError * _Nullable error))completionHandler
     NS_SWIFT_NAME(fetchPartialContents(for:version:request:minimalRange:aligningTo:options:completionHandler:));
+
+@end
+
+FILEPROVIDER_API_AVAILABILITY_EXTERNAL_VOLUME
+@protocol NSFileProviderExternalVolumeHandling <NSObject>
+
+/**
+ Implement this protocol on your extension's Principal Class in order for the system
+ to ask your extension whether a domain located on an external volume should be connected.
+
+ Your extension may use this method as an opportunity to check for, and setup if necessary,
+ state to operate the extension. Such as prompting the user to login in your application.
+ When creating domains on external drive, store state related to the domain in the `userInfo` parameter to
+ `-[NSFileProviderDomain initWithDisplayName:userInfo:volumeURL:]`,
+ such as the user's ID, to help your extension identify the domain when connected on other devices. This userInfo will be
+ persisted on the external volume, and provided in the ReplicatedExtension initializer when the drive is connected to a new device.
+
+ If your extension responds with an NSError, the domain will be in a disconnected state. Non-downloaded files
+ in the domain will not be downloadable, and file edits will not be synced up. The system will display
+ UI to inform the user. Your extension will be able to enumerate this domain in
+ `+[NSFileProviderManager getDomainsWithCompletionHandler:]`, with the
+ `-[NSFileProviderDomain disconnected]` property set as YES.
+
+ If at a later point, the user has setup the necessary state to service requests for the disconnected external
+ domain, your extension may call `-[NSFileProviderManager reconnectWithCompletionHandler:]`.
+
+ If your extension does not implement this protocol, domains on external volumes will automatically be
+ connected and instantiated in your extension.
+ */
+- (void)shouldConnectExternalDomainWithCompletionHandler:(void (^)(NSError * _Nullable connectionError))completionHandler;
 
 @end
 

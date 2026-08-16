@@ -1,9 +1,9 @@
 --- !tapi-tbd
 tbd-version:     4
-targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
 install-name:    '/System/Library/Frameworks/OpenGLES.framework/libGFXShared.dylib'
 exports:
-  - targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
     symbols:         [ _gfxAllocateTextureLevel, _gfxAnnotateAddDataSource, _gfxAnnotateBuffer, 
                        _gfxAnnotateRemoveDataSource, _gfxAnnotateTexture, _gfxClearSyncObjectsInHash, 
                        _gfxCompareSharedState, _gfxCreateGLSyncFromCLEvent, _gfxCreatePluginBuffer, 

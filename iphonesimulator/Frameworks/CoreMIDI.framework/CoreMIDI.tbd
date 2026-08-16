@@ -1,13 +1,14 @@
 --- !tapi-tbd
 tbd-version:     4
-targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
 install-name:    '/System/Library/Frameworks/CoreMIDI.framework/CoreMIDI'
 current-version: 69
 exports:
-  - targets:         [ i386-ios-simulator ]
-    symbols:         [ _MIDISetNotificationRunLoop ]
-  - targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
     symbols:         [ _MIDIBluetoothDriverActivateAllConnections, _MIDIBluetoothDriverDisconnect, 
+                       _MIDICIDeviceObjectKey, _MIDICIDeviceWasAddedNotification, 
+                       _MIDICIDeviceWasRemovedNotification, _MIDICIProfileObjectKey, 
+                       _MIDICIProfileWasRemovedNotification, _MIDICIProfileWasUpdatedNotification, 
                        _MIDICapabilityGetDiscoveryMUID, _MIDICapabilityMUIDCollides, 
                        _MIDIClientCreate, _MIDIClientCreateWithBlock, _MIDIClientDispose, 
                        _MIDIConfigCheckVirginState, _MIDIConfigDelete, _MIDIConfigDuplicate, 
@@ -44,9 +45,21 @@ exports:
                        _MIDIThruConnectionDispose, _MIDIThruConnectionFind, _MIDIThruConnectionGetParams, 
                        _MIDIThruConnectionParamsInitialize, _MIDIThruConnectionSetParams, 
                        _MIDITimerTaskCreate, _MIDITimerTaskDispose, _MIDITimerTaskSetNextWakeTime, 
-                       _kMIDIPropertyAdvanceScheduleTimeMuSec, _kMIDIPropertyCanRoute, 
-                       _kMIDIPropertyConnectionUniqueID, _kMIDIPropertyDeviceID, 
-                       _kMIDIPropertyDisplayName, _kMIDIPropertyDriverDeviceEditorApp, 
+                       _MIDIUMPEndpointObjectKey, _MIDIUMPEndpointWasAddedNotification, 
+                       _MIDIUMPEndpointWasRemovedNotification, _MIDIUMPEndpointWasUpdatedNotification, 
+                       _MIDIUMPFunctionBlockObjectKey, _MIDIUMPFunctionBlockWasUpdatedNotification, 
+                       _UMPCIDiscover, _UMPCIGlobalState, _UMPCIServerSideMIDICITransaction, 
+                       __ZN4MIDI11StreamState22update_with_v1_packetsENSt3__14spanIKjLm18446744073709551615EEE, 
+                       __ZN4MIDI11StreamState5chaseERNS_10PacketizerE, __ZN4MIDI11StreamState5clearEv, 
+                       __ZN4MIDI11StreamState5resetERNS_10PacketizerE, __ZN4MIDI11StreamStateC1Ej, 
+                       __ZN4MIDI11StreamStateC2Ej, __ZN4MIDI16LegacyPacketList4dumpEPKS0_, 
+                       __ZN4MIDI16LegacyPacketList6createE14MIDIProtocolIDyNSt3__14spanIKhLm18446744073709551615EEE, 
+                       __ZN4MIDI23LegacyPacketListDeleterclEPNS_16LegacyPacketListE, 
+                       __ZN4MIDI9EventList4dumpEPKS0_, __ZN4MIDI9EventList6createE14MIDIProtocolIDyNSt3__14spanIKjLm18446744073709551615EEE, 
+                       __ZN4MIDI9EventList6createEPKS0_, __ZNK4MIDI9EventList4sizeEv, 
+                       _kMIDIPropertyAdvanceScheduleTimeMuSec, _kMIDIPropertyAssociatedEndpoint, 
+                       _kMIDIPropertyCanRoute, _kMIDIPropertyConnectionUniqueID, 
+                       _kMIDIPropertyDeviceID, _kMIDIPropertyDisplayName, _kMIDIPropertyDriverDeviceEditorApp, 
                        _kMIDIPropertyDriverOwner, _kMIDIPropertyDriverVersion, _kMIDIPropertyImage, 
                        _kMIDIPropertyIsBroadcast, _kMIDIPropertyIsDrumMachine, _kMIDIPropertyIsEffectUnit, 
                        _kMIDIPropertyIsEmbeddedEntity, _kMIDIPropertyIsMixer, _kMIDIPropertyIsSampler, 
@@ -65,16 +78,11 @@ exports:
                        _kMIDIPropertyTransmitsMTC, _kMIDIPropertyTransmitsNotes, 
                        _kMIDIPropertyTransmitsProgramChanges, _kMIDIPropertyUMPActiveGroupBitmap, 
                        _kMIDIPropertyUMPCanTransmitGroupless, _kMIDIPropertyUniqueID ]
-    objc-classes:    [ BLEMIDIAccessor, MIDICIDeviceInfo, MIDICIDiscoveredNode, MIDICIDiscoveryManager, 
-                       MIDICIProfile, MIDICIProfileState, MIDICIResponder, MIDICISession, 
-                       MIDINetworkConnection, MIDINetworkHost, MIDINetworkSession ]
-  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
-    symbols:         [ __ZN4MIDI11StreamState22update_with_v1_packetsENSt3__14spanIKjLm18446744073709551615EEE, 
-                       __ZN4MIDI11StreamState5chaseERNS_10PacketizerE, __ZN4MIDI11StreamState5clearEv, 
-                       __ZN4MIDI11StreamState5resetERNS_10PacketizerE, __ZN4MIDI11StreamStateC1Ej, 
-                       __ZN4MIDI11StreamStateC2Ej, __ZN4MIDI16LegacyPacketList4dumpEPKS0_, 
-                       __ZN4MIDI16LegacyPacketList6createE14MIDIProtocolIDyNSt3__14spanIKhLm18446744073709551615EEE, 
-                       __ZN4MIDI23LegacyPacketListDeleterclEPNS_16LegacyPacketListE, 
-                       __ZN4MIDI9EventList4dumpEPKS0_, __ZN4MIDI9EventList6createE14MIDIProtocolIDyNSt3__14spanIKjLm18446744073709551615EEE, 
-                       __ZN4MIDI9EventList6createEPKS0_, __ZNK4MIDI9EventList4sizeEv ]
+    objc-classes:    [ BLEMIDIAccessor, MIDI2DeviceInfo, MIDICIDevice, MIDICIDeviceInfo, 
+                       MIDICIDeviceManager, MIDICIDiscoveredNode, MIDICIDiscoveryManager, 
+                       MIDICIMutableDevice, MIDICIProfile, MIDICIProfileState, MIDICIResponder, 
+                       MIDICISession, MIDINetworkConnection, MIDINetworkHost, MIDINetworkSession, 
+                       MIDIUMPCIProfile, MIDIUMPEndpoint, MIDIUMPEndpointManager, 
+                       MIDIUMPFunctionBlock, MIDIUMPMutableCIProfile, MIDIUMPMutableEndpoint, 
+                       MIDIUMPMutableFunctionBlock ]
 ...

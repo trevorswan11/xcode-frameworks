@@ -5,7 +5,10 @@
 //  Copyright © 2021 Apple Inc. All rights reserved.
 //
 
-#import <UIKit/UIKit.h>
+#import <Foundation/Foundation.h>
+
+
+@class UIBezierPath;
 
 NS_ASSUME_NONNULL_BEGIN
 

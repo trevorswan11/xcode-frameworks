@@ -1,9 +1,9 @@
 --- !tapi-tbd
 tbd-version:     4
-targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
 install-name:    '/System/Library/Frameworks/CoreAudio.framework/CoreAudio'
 exports:
-  - targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
     symbols:         [ _AudioConvertHostTimeToNanos, _AudioConvertNanosToHostTime, 
                        _AudioDeviceAddIOProc, _AudioDeviceAddPropertyListener, _AudioDeviceCreateIOProcID, 
                        _AudioDeviceCreateIOProcIDWithBlock, _AudioDeviceCreateIOProcIDWithClockedBlock, 
@@ -38,24 +38,34 @@ exports:
                        _AudioObjectShow, _AudioObjectsPublishedAndDied, _AudioServerPlugInRegisterRemote, 
                        _AudioStreamAddPropertyListener, _AudioStreamGetProperty, 
                        _AudioStreamGetPropertyInfo, _AudioStreamRemovePropertyListener, 
-                       _AudioStreamSetProperty ]
-    objc-classes:    [ CATapDescription ]
-  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
-    symbols:         [ __ZN4AMCP13Feature_Flags11run_new_halEv, __ZN4AMCP13Feature_Flags12host_asp_oopEv, 
-                       __ZN4AMCP13Feature_Flags14run_hybrid_halEv, __ZN4AMCP13Feature_Flags15set_run_new_halEb, 
-                       __ZN4AMCP13Feature_Flags16load_adm_dsp_libEv, __ZN4AMCP13Feature_Flags16set_host_asp_oopEb, 
+                       _AudioStreamSetProperty, __ZN4AMCP13Feature_Flags11run_new_halEv, 
+                       __ZN4AMCP13Feature_Flags12host_asp_oopEv, __ZN4AMCP13Feature_Flags14run_hybrid_halEv, 
+                       __ZN4AMCP13Feature_Flags15set_run_new_halEb, __ZN4AMCP13Feature_Flags16set_host_asp_oopEb, 
                        __ZN4AMCP13Feature_Flags17event_link_oop_ioEv, __ZN4AMCP13Feature_Flags18set_run_hybrid_halEb, 
                        __ZN4AMCP13Feature_Flags19collect_io_perfdataEv, __ZN4AMCP13Feature_Flags19force_mock_dsp_typeEv, 
-                       __ZN4AMCP13Feature_Flags20internal_drivers_oopEv, __ZN4AMCP13Feature_Flags20set_load_adm_dsp_libEb, 
-                       __ZN4AMCP13Feature_Flags21allow_adm_dsp_spatialEv, __ZN4AMCP13Feature_Flags21set_event_link_oop_ioEb, 
-                       __ZN4AMCP13Feature_Flags22allow_mcp_and_hal_coexEv, __ZN4AMCP13Feature_Flags22enable_isolated_bufferEv, 
+                       __ZN4AMCP13Feature_Flags20internal_drivers_oopEv, __ZN4AMCP13Feature_Flags21allow_adm_dsp_spatialEv, 
+                       __ZN4AMCP13Feature_Flags21set_event_link_oop_ioEb, __ZN4AMCP13Feature_Flags22allow_mcp_and_hal_coexEv, 
                        __ZN4AMCP13Feature_Flags23set_collect_io_perfdataEb, __ZN4AMCP13Feature_Flags23set_force_mock_dsp_typeEb, 
-                       __ZN4AMCP13Feature_Flags24hal_test_mode_is_enabledEv, __ZN4AMCP13Feature_Flags24set_internal_drivers_oopEb, 
+                       __ZN4AMCP13Feature_Flags24set_internal_drivers_oopEb, __ZN4AMCP13Feature_Flags24use_ahal_dsp_hosting_libEv, 
                        __ZN4AMCP13Feature_Flags25allow_smart_routing_macosEv, __ZN4AMCP13Feature_Flags25set_allow_adm_dsp_spatialEb, 
-                       __ZN4AMCP13Feature_Flags26set_allow_mcp_and_hal_coexEb, __ZN4AMCP13Feature_Flags26set_enable_isolated_bufferEb, 
-                       __ZN4AMCP13Feature_Flags29allow_adm_dsp_voice_detectionEv, 
+                       __ZN4AMCP13Feature_Flags26set_allow_mcp_and_hal_coexEb, __ZN4AMCP13Feature_Flags28set_use_ahal_dsp_hosting_libEb, 
+                       __ZN4AMCP13Feature_Flags28use_graph_based_io_processorEv, 
+                       __ZN4AMCP13Feature_Flags29allow_client_io_timeout_macosEv, 
+                       __ZN4AMCP13Feature_Flags29init_use_ahal_dsp_hosting_libENS0_23RuntimeConfigurableFlagE, 
                        __ZN4AMCP13Feature_Flags29set_allow_smart_routing_macosEb, 
-                       __ZN4AMCP13Feature_Flags33set_allow_adm_dsp_voice_detectionEb, 
+                       __ZN4AMCP13Feature_Flags31allow_ring_buffer_capture_traceEv, 
+                       __ZN4AMCP13Feature_Flags32set_use_graph_based_io_processorEb, 
+                       __ZN4AMCP13Feature_Flags33init_use_graph_based_io_processorENS0_23RuntimeConfigurableFlagE, 
+                       __ZN4AMCP13Feature_Flags33set_allow_client_io_timeout_macosEb, 
+                       __ZN4AMCP13Feature_Flags34allow_high_quality_local_recordingEv, 
+                       __ZN4AMCP13Feature_Flags35use_isolated_muted_talker_detectionEv, 
+                       __ZN4AMCP13Feature_Flags36allow_unified_device_engine_replacerEv, 
+                       __ZN4AMCP13Feature_Flags37report_real_system_health_to_watchdogEv, 
+                       __ZN4AMCP13Feature_Flags37va_read_only_vocal_isolation_all_appsEv, 
+                       __ZN4AMCP13Feature_Flags39set_use_isolated_muted_talker_detectionEb, 
+                       __ZN4AMCP13Feature_Flags39va_read_only_ios_high_quality_recordingEv, 
+                       __ZN4AMCP13Feature_Flags40auacc_read_only_airpods_studio_voice_micEv, 
+                       __ZN4AMCP13Feature_Flags48dsp_read_only_macos_high_quality_local_recordingEv, 
                        __ZN4AMCP14Implementation20generate_type_markerERKSt9type_info, 
                        __ZN4AMCP14System_Context20System_Context_StateD1Ev, __ZN4AMCP14System_Context20System_Context_StateD2Ev, 
                        __ZN4AMCP14System_ContextC1ENS0_15Load_No_DriversE, __ZN4AMCP14System_ContextC1ENS0_16Load_All_DriversE, 
@@ -235,4 +245,5 @@ exports:
                        __ZTSN4AMCP6ObjectE, __ZTSN4AMCP6SystemE, __ZTSN4AMCP9IOContextE, 
                        __ZTVN4AMCP4NodeE, __ZTVN4AMCP5ClockE, __ZTVN4AMCP6DriverE, 
                        __ZTVN4AMCP6ObjectE, __ZTVN4AMCP6SystemE, __ZTVN4AMCP9IOContextE ]
+    objc-classes:    [ CATapDescription ]
 ...

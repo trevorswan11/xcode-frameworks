@@ -15,15 +15,15 @@
 @class UIResponder;
 @class UIWindow;
 
-API_AVAILABLE(ios(9.0)) typedef NS_ENUM(NSInteger, UIPressPhase) {
+typedef NS_ENUM(NSInteger, UIPressPhase) {
     UIPressPhaseBegan,         // whenever a button press begins.
     UIPressPhaseChanged,       // whenever a button moves.
     UIPressPhaseStationary,    // whenever a buttons was pressed and is still being held down.
     UIPressPhaseEnded,         // whenever a button is released.
     UIPressPhaseCancelled,     // whenever a button press doesn't end but we need to stop tracking.
-};
+} API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos);
 
-API_AVAILABLE(ios(9.0)) typedef NS_ENUM(NSInteger, UIPressType) {
+typedef NS_ENUM(NSInteger, UIPressType) {
     UIPressTypeUpArrow,
     UIPressTypeDownArrow,
     UIPressTypeLeftArrow,
@@ -35,9 +35,18 @@ API_AVAILABLE(ios(9.0)) typedef NS_ENUM(NSInteger, UIPressType) {
 
     UIPressTypePageUp API_AVAILABLE(tvos(14.3)) API_UNAVAILABLE(ios, watchos) = 30,
     UIPressTypePageDown API_AVAILABLE(tvos(14.3)) API_UNAVAILABLE(ios, watchos) = 31,
-};
 
-UIKIT_EXTERN API_AVAILABLE(ios(9.0)) @interface UIPress : NSObject
+    /// Represents a button on a TV remote labeled with 123. When this button is pressed, an app should provide UI to enter a specific channel number if channel
+    /// numbers are available. If no channel numbers exist the app should provide UI to toggle channel category filters, search for channels by name or search for
+    /// currently airing shows.
+    UIPressTypeTVRemoteOneTwoThree API_AVAILABLE(tvos(18.1)) API_UNAVAILABLE(ios, watchos, visionos) = 32,
+
+    /// Represents a button on a TV remote labeled with four colors, analogous to the four separate color buttons found on some TV remotes. When this button is
+    /// pressed, an app should perform the appropriate color action or if there are multiple color actions available provide UI to choose the specific color.
+    UIPressTypeTVRemoteFourColors API_AVAILABLE(tvos(18.1)) API_UNAVAILABLE(ios, watchos, visionos) = 33,
+} API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos);
+
+UIKIT_EXTERN API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos) @interface UIPress : NSObject
 
 @property (nonatomic, readonly) NSTimeInterval   timestamp;
 @property (nonatomic, readonly) UIPressPhase     phase;

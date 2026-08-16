@@ -29,7 +29,7 @@
 #import <UIKit/NSStringDrawing.h>
 #import <UIKit/NSText.h>
 
-#if !TARGET_OS_WATCH || __has_include(<QuartzCore/QuartzCore.h>)
+#if !TARGET_OS_WATCH || (__has_include(<QuartzCore/QuartzCore.h>) && __has_include(<UIKit/UIAccelerometer.h>))
 #import <UIKit/UIAccelerometer.h>
 #import <UIKit/UIAccessibility.h>
 #import <UIKit/UIAccessibilityContentSizeCategoryImageAdjusting.h>
@@ -44,6 +44,7 @@
 #import <UIKit/UIOrientation.h>
 #import <UIKit/UIBarButtonItem.h>
 #import <UIKit/UIBarButtonItemGroup.h>
+#import <UIKit/UIBarButtonItemBadge.h>
 #import <UIKit/UIBarItem.h>
 #import <UIKit/UIButton.h>
 #import <UIKit/UIButtonConfiguration.h>
@@ -78,11 +79,14 @@
 #import <UIKit/UIContentSizeCategoryAdjusting.h>
 #import <UIKit/UIContentSizeCategory.h>
 #import <UIKit/UIControl.h>
+#import <UIKit/UICornerConfiguration.h>
+#import <UIKit/UICornerRadius.h>
 #import <UIKit/UIDataDetectors.h>
 #import <UIKit/UIDatePicker.h>
 #import <UIKit/UIDevice.h>
 #import <UIKit/UIDocument.h>
 #import <UIKit/UIDocumentViewController.h>
+#import <UIKit/UIDocumentViewControllerLaunchOptions.h>
 #import <UIKit/UIDocumentPickerViewController.h>
 #import <UIKit/UIDocumentMenuViewController.h>
 #import <UIKit/UIDocumentPickerExtensionViewController.h>
@@ -90,8 +94,10 @@
 #import <UIKit/NSFileProviderExtension.h>
 #import <UIKit/UIVisualEffect.h>
 #import <UIKit/UIBlurEffect.h>
+#import <UIKit/UIGlassEffect.h>
 #import <UIKit/UIVibrancyEffect.h>
 #import <UIKit/UIVisualEffectView.h>
+#import <UIKit/UIBackgroundExtensionView.h>
 #import <UIKit/UIEvent.h>
 #import <UIKit/UIFontPickerViewController.h>
 #import <UIKit/UIFontPickerViewControllerConfiguration.h>
@@ -111,8 +117,11 @@
 #import <UIKit/UILargeContentViewer.h>
 #import <UIKit/UIApplicationShortcutItem.h>
 #import <UIKit/UIUserNotificationSettings.h>
+#import <UIKit/UIFocusDefines.h>
 #import <UIKit/UIFocus.h>
 #import <UIKit/UIFocusSystem.h>
+#import <UIKit/UIFocusSystem+UIKitAdditions.h>
+#import <UIKit/UIFocusUpdateContext+UIKitAdditions.h>
 #import <UIKit/UIFocusGuide.h>
 #import <UIKit/UIFocusAnimationCoordinator.h>
 #import <UIKit/UIFocusDebugger.h>
@@ -155,6 +164,7 @@
 #import <UIKit/UIScreenEdgePanGestureRecognizer.h>
 #import <UIKit/UIScreenMode.h>
 #import <UIKit/UIScrollView.h>
+#import <UIKit/UIScrollEdgeElementContainerInteraction.h>
 #import <UIKit/UISearchBar.h>
 #import <UIKit/UISearchContainerViewController.h>
 #import <UIKit/UISearchController.h>
@@ -162,7 +172,10 @@
 #import <UIKit/UISearchTextField.h>
 #import <UIKit/UISegmentedControl.h>
 #import <UIKit/UISlider.h>
+#import <UIKit/UISliderTrackConfiguration.h>
 #import <UIKit/UISplitViewController.h>
+#import <UIKit/UISplitViewControllerLayoutEnvironment.h>
+#import <UIKit/UIStandardTextCursorView.h>
 #import <UIKit/UIStepper.h>
 #import <UIKit/UIStoryboard.h>
 #import <UIKit/UIStoryboardPopoverSegue.h>
@@ -171,6 +184,7 @@
 #import <UIKit/UISwipeGestureRecognizer.h>
 #import <UIKit/UISwitch.h>
 #import <UIKit/UISymbolEffectCompletion.h>
+#import <UIKit/UISymbolContentTransition.h>
 #import <UIKit/UITabBar.h>
 #import <UIKit/UITabBarController.h>
 #import <UIKit/UITabBarItem.h>
@@ -180,6 +194,7 @@
 #import <UIKit/UITableViewController.h>
 #import <UIKit/UITapGestureRecognizer.h>
 #import <UIKit/UITextChecker.h>
+#import <UIKit/UITextCursorDropPositionAnimator.h>
 #import <UIKit/UITextCursorView.h>
 #import <UIKit/UITextField.h>
 #import <UIKit/UITextInput.h>
@@ -193,6 +208,7 @@
 #import <UIKit/UITouch.h>
 #import <UIKit/UITrait.h>
 #import <UIKit/UITraitCollection.h>
+#import <UIKit/UITraitListEnvironment.h>
 #import <UIKit/UIUserActivity.h>
 #import <UIKit/UIVideoEditorController.h>
 #import <UIKit/UIView.h>
@@ -259,6 +275,7 @@
 #import <UIKit/UISelectionFeedbackGenerator.h>
 #import <UIKit/UIImpactFeedbackGenerator.h>
 #import <UIKit/UINotificationFeedbackGenerator.h>
+#import <UIKit/UICanvasFeedbackGenerator.h>
 #import <UIKit/UITimingCurveProvider.h>
 #import <UIKit/NSIndexPath+UIKitAdditions.h>
 #import <UIKit/UIPopoverSupport.h>
@@ -297,10 +314,15 @@
 #import <UIKit/UISceneOptions.h>
 #import <UIKit/UIScene.h>
 #import <UIKit/UIScene+AVAudioSession.h>
+#import <UIKit/UISceneSystemProtectionManager.h>
 #import <UIKit/UIWindowScene.h>
+#import <UIKit/UISceneConfiguration.h>
 #import <UIKit/UISceneSession.h>
 #import <UIKit/UISceneSessionActivationRequest.h>
 #import <UIKit/UISceneActivationConditions.h>
+#import <UIKit/UISceneDestructionCondition.h>
+#import <UIKit/UISceneSizeRestrictions.h>
+#import <UIKit/UISceneWindowingControlStyle.h>
 #import <UIKit/UIWindowSceneGeometry.h>
 #import <UIKit/UIWindowSceneGeometryPreferences.h>
 #import <UIKit/UIWindowSceneGeometryPreferencesMac.h>
@@ -309,6 +331,8 @@
 #import <UIKit/UIWindowScenePlacement.h>
 #import <UIKit/UIWindowSceneStandardPlacement.h>
 #import <UIKit/UIWindowSceneProminentPlacement.h>
+#import <UIKit/UIWindowSceneReplacePlacement.h>
+#import <UIKit/UIWindowScenePushPlacement.h>
 #import <UIKit/UIOpenURLContext.h>
 #import <UIKit/UIStatusBarManager.h>
 #import <UIKit/UIScreenshotService.h>
@@ -317,11 +341,14 @@
 #import <UIKit/UNNotificationResponse+UIKitAdditions.h>
 #import <UIKit/UIAction.h>
 #import <UIKit/UIMenu.h>
+#import <UIKit/UIMenuDisplayPreferences.h>
 #import <UIKit/UIMenuLeaf.h>
 #import <UIKit/UIMenuBuilder.h>
 #import <UIKit/UIMenuElement.h>
 #import <UIKit/UIDeferredMenuElement.h>
 #import <UIKit/UIMenuSystem.h>
+#import <UIKit/UIContextMenuSystem.h>
+#import <UIKit/UIMainMenuSystem.h>
 #import <UIKit/UIContextMenuInteraction.h>
 #import <UIKit/UIContextMenuConfiguration.h>
 #import <UIKit/UITextFormattingCoordinator.h>
@@ -347,6 +374,7 @@
 #import <UIKit/UICalendarSelection.h>
 #import <UIKit/UICalendarSelectionSingleDate.h>
 #import <UIKit/UICalendarSelectionMultiDate.h>
+#import <UIKit/UICalendarSelectionWeekOfYear.h>
 #import <UIKit/UITextSearching.h>
 #import <UIKit/UIFindSession.h>
 #import <UIKit/UIFindInteraction.h>
@@ -357,4 +385,34 @@
 #import <UIKit/UIContentUnavailableButtonProperties.h>
 #import <UIKit/UIContentUnavailableConfigurationState.h>
 #import <UIKit/UIContentUnavailableView.h>
+#import <UIKit/UIUpdateInfo.h>
+#import <UIKit/UIUpdateActionPhase.h>
+#import <UIKit/UIUpdateLink.h>
+#import <UIKit/UITab.h>
+#import <UIKit/UITabGroup.h>
+#import <UIKit/UISearchTab.h>
+#import <UIKit/UITabBarControllerSidebar.h>
+#import <UIKit/UITabSidebarItem.h>
+#import <UIKit/UITabAccessory.h>
+#import <UIKit/UIViewControllerTransition.h>
+#import <UIKit/UIViewLayoutRegion.h>
+#import <UIKit/UIZoomTransitionOptions.h>
+#import <UIKit/UIShadowProperties.h>
+#import <UIKit/UITextFormattingViewController.h>
+#import <UIKit/UITextFormattingViewControllerChangeValue.h>
+#import <UIKit/UITextFormattingViewControllerFormattingStyle.h>
+#import <UIKit/UITextFormattingViewControllerConfiguration.h>
+#import <UIKit/UITextFormattingViewControllerComponent.h>
+#import <UIKit/UITextFormattingViewControllerFormattingDescriptor.h>
+#import <UIKit/UIWritingToolsCoordinator.h>
+#import <UIKit/UIWritingToolsCoordinatorContext.h>
+#import <UIKit/UIWritingToolsCoordinatorAnimationParameters.h>
+#import <UIKit/UIInputSuggestion.h>
+#import <UIKit/UISmartReplySuggestion.h>
+#import <UIKit/UIConversationContext.h>
+#import <UIKit/UIConversationEntry.h>
+#import <UIKit/UIMailConversationContext.h>
+#import <UIKit/UIMailConversationEntry.h>
+#import <UIKit/UIMessageConversationContext.h>
+#import <UIKit/UIMessageConversationEntry.h>
 #endif

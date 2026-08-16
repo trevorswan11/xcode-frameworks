@@ -8,12 +8,15 @@
 #import <Availability.h>
 #import <Foundation/Foundation.h>
 #import <Metal/MTLDefines.h>
+#import <Metal/MTLGPUAddress.h>
 #import <Metal/MTLTypes.h>
 #import <Metal/MTLPixelFormat.h>
 #import <Metal/MTLResource.h>
+#import <Metal/MTLTensor.h>
 #import <Metal/MTLLibrary.h>
 #import <IOSurface/IOSurfaceRef.h>
 #import <Metal/MTLCounters.h>
+
 
 
 NS_ASSUME_NONNULL_BEGIN
@@ -68,7 +71,12 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol MTLIntersectionFunctionTable;
 @class MTLIntersectionFunctionTableDescriptor;
 @class MTLStitchedLibraryDescriptor;
+@protocol MTLLogState;
+@class MTLLogStateDescriptor;
 @protocol MTLArgumentEncoder;
+@class MTLResidencySetDescriptor;
+@protocol MTLResidencySet;
+
 
 
 /*!
@@ -82,11 +90,10 @@ MTL_EXTERN id <MTLDevice> __nullable MTLCreateSystemDefaultDevice(void) API_AVAI
 
 /*!
  @brief Returns all Metal devices in the system.
- @discussion This API will not cause the system to switch devices and leaves the
- decision about which GPU to use up to the application based on whatever criteria
- it deems appropriate.
+ @discussion On macOS and macCatalyst, this API will not cause the system to switch devices and leaves the decision about which GPU to use up to the application based on whatever criteria it deems appropriate.
+ On iOS, tvOS and visionOS, this API returns an array containing the same device that MTLCreateSystemDefaultDevice would have returned, or an empty array if it would have failed.
 */
-MTL_EXTERN NSArray <id<MTLDevice>> *MTLCopyAllDevices(void) API_AVAILABLE(macos(10.11), macCatalyst(13.0)) API_UNAVAILABLE(ios) NS_RETURNS_RETAINED;
+MTL_EXTERN NSArray <id<MTLDevice>> *MTLCopyAllDevices(void) API_AVAILABLE(macos(10.11), macCatalyst(13.0), ios(18.0)) NS_RETURNS_RETAINED;
 
 typedef NS_ENUM(NSUInteger, MTLFeatureSet)
 {
@@ -132,8 +139,10 @@ typedef NS_ENUM(NSUInteger, MTLFeatureSet)
     MTLFeatureSet_tvOS_GPUFamily1_v2 API_AVAILABLE(tvos(10.0)) API_UNAVAILABLE(macos, ios) = 30001,
     
     MTLFeatureSet_tvOS_GPUFamily1_v3 API_AVAILABLE(tvos(11.0)) API_UNAVAILABLE(macos, ios) = 30002,
+    MTLFeatureSet_tvOS_GPUFamily2_v1 API_AVAILABLE(tvos(11.0)) API_UNAVAILABLE(macos, ios) = 30003,
     
     MTLFeatureSet_tvOS_GPUFamily1_v4 API_AVAILABLE(tvos(12.0)) API_UNAVAILABLE(macos, ios) = 30004,
+    MTLFeatureSet_tvOS_GPUFamily2_v2 API_AVAILABLE(tvos(12.0)) API_UNAVAILABLE(macos, ios) = 30005,
 } API_DEPRECATED("Use MTLGPUFamily instead", macos(10.11, 13.0), ios(8.0, 16.0), tvos(9.0, 16.0));
 
 typedef NS_ENUM(NSInteger, MTLGPUFamily)
@@ -147,7 +156,8 @@ typedef NS_ENUM(NSInteger, MTLGPUFamily)
     MTLGPUFamilyApple7  = 1007,
     MTLGPUFamilyApple8  = 1008,
     MTLGPUFamilyApple9  = 1009,
-    
+    MTLGPUFamilyApple10 = 1010,
+
     MTLGPUFamilyMac1 API_DEPRECATED_WITH_REPLACEMENT("MTLGPUFamilyMac2", macos(10.15, 13.0), ios(13.0, 16.0)) = 2001,
     MTLGPUFamilyMac2 = 2002,
     
@@ -169,7 +179,8 @@ typedef NS_ENUM(NSInteger, MTLGPUFamily)
 typedef NS_OPTIONS(NSUInteger, MTLPipelineOption)
 {
     MTLPipelineOptionNone               = 0,
-    MTLPipelineOptionArgumentInfo       = 1 << 0,
+    MTLPipelineOptionArgumentInfo API_DEPRECATED_WITH_REPLACEMENT("MTLPipelineOptionBindingInfo", macos(10.11, 13.0), ios(8.0, 16.0)) = 1 << 0,
+    MTLPipelineOptionBindingInfo        = 1 << 0,
     MTLPipelineOptionBufferTypeInfo     = 1 << 1,
     MTLPipelineOptionFailOnBinaryArchiveMiss API_AVAILABLE(macos(11.0), ios(14.0)) = 1 << 2,
 } API_AVAILABLE(macos(10.11), ios(8.0));
@@ -203,18 +214,7 @@ typedef NS_ENUM(NSUInteger, MTLSparseTextureRegionAlignmentMode)
 {
     MTLSparseTextureRegionAlignmentModeOutward   = 0,
     MTLSparseTextureRegionAlignmentModeInward    = 1,
-} API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0));
-
-/*!
- @enum MTLSparsePageSize
- @abstract Physical size of sparse resource page in KBs.
- */
-typedef NS_ENUM(NSInteger, MTLSparsePageSize)
-{
-    MTLSparsePageSize16 = 101,
-    MTLSparsePageSize64 = 102,
-    MTLSparsePageSize256 = 103,
-} API_AVAILABLE(macos(13.0), ios(16.0));
+} API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0), tvos(16.0));
 
 /**
  * @brief Describes the memory requirements for an acceleration structure
@@ -272,17 +272,6 @@ typedef struct {
     NSUInteger align;
 } MTLSizeAndAlign;
 
-/* Convenience typedefs that make it easy to declare storage for certain return types. */
-typedef __autoreleasing MTLRenderPipelineReflection * __nullable MTLAutoreleasedRenderPipelineReflection;
-typedef __autoreleasing MTLComputePipelineReflection * __nullable MTLAutoreleasedComputePipelineReflection;
-
-typedef void (^MTLNewLibraryCompletionHandler)(id <MTLLibrary> __nullable library, NSError * __nullable error);
-
-typedef void (^MTLNewRenderPipelineStateCompletionHandler)(id <MTLRenderPipelineState> __nullable renderPipelineState, NSError * __nullable error);
-typedef void (^MTLNewRenderPipelineStateWithReflectionCompletionHandler)(id <MTLRenderPipelineState> __nullable renderPipelineState, MTLRenderPipelineReflection * _Nullable_result reflection, NSError * __nullable error);
-
-typedef void (^MTLNewComputePipelineStateCompletionHandler)(id <MTLComputePipelineState> __nullable computePipelineState, NSError * __nullable error);
-typedef void (^MTLNewComputePipelineStateWithReflectionCompletionHandler)(id <MTLComputePipelineState> __nullable computePipelineState, MTLComputePipelineReflection * _Nullable_result reflection, NSError * __nullable error);
 
 
 /*!
@@ -357,7 +346,7 @@ MTL_EXPORT API_AVAILABLE(macos(14.0), ios(17.0))
  @protocol MTLDevice
  @abstract MTLDevice represents a processor capable of data parallel computations
  */
-API_AVAILABLE(macos(10.11), ios(8.0))
+API_AVAILABLE(macos(10.11), ios(8.0)) NS_SWIFT_SENDABLE
 @protocol MTLDevice <NSObject>
 
 /*!
@@ -455,21 +444,21 @@ API_AVAILABLE(macos(10.11), ios(8.0))
  @abstract Query device for 32-bit Float texture filtering support. Specifically, R32Float, RG32Float, and RGBA32Float.
  @return BOOL value. If YES, the device supports filtering 32-bit Float textures. If NO, the device does not.
  */
-@property(readonly) BOOL supports32BitFloatFiltering API_AVAILABLE(macos(11.0), ios(14.0));
+@property(readonly) BOOL supports32BitFloatFiltering API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 
 /*!
  @property supports32BitMSAA
  @abstract Query device for 32-bit MSAA texture support. Specifically, added support for allocating 32-bit Integer format textures (R32Uint, R32Sint, RG32Uint, RG32Sint, RGBA32Uint, and RGBA32Sint) and resolving 32-bit Float format textures (R32Float, RG32Float, and RGBA32Float).
  @return BOOL value. If YES, the device supports these additional 32-bit MSAA texture capabilities. If NO, the devices does not.
  */
-@property(readonly) BOOL supports32BitMSAA API_AVAILABLE(macos(11.0), ios(14.0));
+@property(readonly) BOOL supports32BitMSAA API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 
 /*!
 @property supportsQueryTextureLOD
 @abstract Query device for whether it supports the `calculate_clampled_lod` and `calculate_unclamped_lod` Metal shading language functionality.
 @return BOOL value. If YES, the device supports the calculate LOD functionality. If NO, the device does not.
 */
-@property (readonly) BOOL supportsQueryTextureLOD API_AVAILABLE(macos(11.0), ios(14.0));
+@property (readonly) BOOL supportsQueryTextureLOD API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 
 /*!
  @property supportsBCTextureCompression
@@ -497,7 +486,7 @@ API_AVAILABLE(macos(10.11), ios(8.0))
  @abstract Query device for Barycentric Coordinates support.
  @return BOOL value. If YES, the device supports barycentric coordinates. If NO, the device does not.
  */
- @property (readonly) BOOL supportsShaderBarycentricCoordinates API_AVAILABLE(macos(10.15), ios(14.0));
+ @property (readonly) BOOL supportsShaderBarycentricCoordinates API_AVAILABLE(macos(10.15), ios(14.0), tvos(16.0));
 
 /*!
  @property currentAllocatedSize
@@ -506,6 +495,12 @@ API_AVAILABLE(macos(10.11), ios(8.0))
 @property (readonly) NSUInteger currentAllocatedSize API_AVAILABLE(macos(10.13), ios(11.0));
 
 
+
+/*!
+ @method newLogStateWithDescriptor
+ @abstract This method will create a new MTLLogState.
+ */
+- (nullable id <MTLLogState>) newLogStateWithDescriptor:(MTLLogStateDescriptor* _Nonnull) descriptor error:(NSError** )error API_AVAILABLE(macos(15.0), ios(18.0));
 
 /*!
  @method newCommandQueue
@@ -520,6 +515,12 @@ API_AVAILABLE(macos(10.11), ios(8.0))
  @return The new command queue object
  */
 - (nullable id <MTLCommandQueue>)newCommandQueueWithMaxCommandBufferCount:(NSUInteger)maxCommandBufferCount;
+
+/*!
+ @method newCommandQueueWithDescriptor:
+ @brief Create a MTLCommandQueue according to MTLCommandQueueDescriptor.
+ */
+- (nullable id <MTLCommandQueue>)newCommandQueueWithDescriptor:(MTLCommandQueueDescriptor *)descriptor API_AVAILABLE(macos(15.0), ios(18.0));
 
 /*!
  @method heapTextureSizeAndAlignWithDescriptor:
@@ -557,7 +558,7 @@ API_AVAILABLE(macos(10.11), ios(8.0))
  @method newBufferWithBytesNoCopy:length:options:deallocator:
  @brief Create a buffer by wrapping an existing part of the address space.
  */
-- (nullable id <MTLBuffer>)newBufferWithBytesNoCopy:(void *)pointer length:(NSUInteger)length options:(MTLResourceOptions)options deallocator:(void (^ __nullable)(void *pointer, NSUInteger length))deallocator;
+- (nullable id <MTLBuffer>)newBufferWithBytesNoCopy:(void *)pointer length:(NSUInteger)length options:(MTLResourceOptions)options deallocator:(void (^ NS_SWIFT_SENDABLE __nullable)(void *pointer, NSUInteger length))deallocator;
 
 /*!
  @method newDepthStencilStateWithDescriptor:
@@ -818,7 +819,7 @@ API_DEPRECATED("Use -newLibraryWithURL:error: instead", macos(10.11, 13.0), ios(
  @param layerCount The number of layers for which to query device support.
  @return YES if the device supports creation of rendering using a MTLRasterizationRateMap with the given number of layers.
  */
--(BOOL)supportsRasterizationRateMapWithLayerCount:(NSUInteger)layerCount API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4));
+-(BOOL)supportsRasterizationRateMapWithLayerCount:(NSUInteger)layerCount API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4), tvos(16.0));
 
 /*!
  @method newRasterizationRateMapWithDescriptor:
@@ -826,7 +827,7 @@ API_DEPRECATED("Use -newLibraryWithURL:error: instead", macos(10.11, 13.0), ios(
  @discussion If '[self supportsRasterizationRateMapWithLayerCount:descriptor.layerCount]' returns NO, or descriptor.screenSize describes an empty region, the result will always be nil.
  @return A MTLRasterizationRateMap instance that can be used for rendering on this MTLDevice, or nil if the device does not support the combination of parameters stored in the descriptor.
  */
--(nullable id<MTLRasterizationRateMap>)newRasterizationRateMapWithDescriptor:(MTLRasterizationRateMapDescriptor*)descriptor API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4));
+-(nullable id<MTLRasterizationRateMap>)newRasterizationRateMapWithDescriptor:(MTLRasterizationRateMapDescriptor*)descriptor API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4), tvos(16.0));
 
 /*!
  * @method newIndirectCommandBufferWithDescriptor:maxCommandCount:options
@@ -867,13 +868,13 @@ API_DEPRECATED("Use -newLibraryWithURL:error: instead", macos(10.11, 13.0), ios(
  */
 -(MTLSize) sparseTileSizeWithTextureType:(MTLTextureType)textureType
                              pixelFormat:(MTLPixelFormat)pixelFormat
-                             sampleCount:(NSUInteger)sampleCount API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0));
+                             sampleCount:(NSUInteger)sampleCount API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0), tvos(16.0));
 
 /*!
  @property sparseTileSizeInBytes
  @abstract Returns the number of bytes required to map one sparse texture tile.
  */
-@property (readonly) NSUInteger sparseTileSizeInBytes API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0));
+@property (readonly) NSUInteger sparseTileSizeInBytes API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0), tvos(16.0));
 
 @optional
 /*!
@@ -885,7 +886,7 @@ API_DEPRECATED("Use -newLibraryWithURL:error: instead", macos(10.11, 13.0), ios(
                     toTileRegions:(MTLRegion[_Nonnull])tileRegions
                      withTileSize:(MTLSize)tileSize
                     alignmentMode:(MTLSparseTextureRegionAlignmentMode)mode
-                       numRegions:(NSUInteger)numRegions API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0));
+                       numRegions:(NSUInteger)numRegions API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0), tvos(16.0));
 
 /*!
  * @method convertSparseTileRegions:toPixelRegions:withTileSize:numRegions:
@@ -895,7 +896,7 @@ API_DEPRECATED("Use -newLibraryWithURL:error: instead", macos(10.11, 13.0), ios(
 -(void) convertSparseTileRegions:(const MTLRegion[_Nonnull])tileRegions
                   toPixelRegions:(MTLRegion[_Nonnull])pixelRegions
                     withTileSize:(MTLSize)tileSize
-                      numRegions:(NSUInteger)numRegions API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0));
+                      numRegions:(NSUInteger)numRegions API_AVAILABLE(macos(11.0), macCatalyst(14.0), ios(13.0), tvos(16.0));
 @required
 
 
@@ -969,7 +970,7 @@ typedef uint64_t MTLTimestamp;
  @param count The amplification count to check
  @return BOOL value. If YES, the device supports vertex amplification with the given count. If NO, the device does not.
  */
-- (BOOL)supportsVertexAmplificationCount:(NSUInteger)count API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4));
+- (BOOL)supportsVertexAmplificationCount:(NSUInteger)count API_AVAILABLE(macos(10.15.4), ios(13.0), macCatalyst(13.4), tvos(16.0));
 
 /*!
  @property supportsDynamicLibraries
@@ -1020,12 +1021,12 @@ typedef uint64_t MTLTimestamp;
 @abstract Query device support for using ray tracing from compute pipelines.
 @return BOOL value. If YES, the device supports ray tracing from compute pipelines. If NO, the device does not.
 */
-@property (readonly) BOOL supportsRaytracing API_AVAILABLE(macos(11.0), ios(14.0));
+@property (readonly) BOOL supportsRaytracing API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 
-- (MTLAccelerationStructureSizes)accelerationStructureSizesWithDescriptor:(MTLAccelerationStructureDescriptor *)descriptor API_AVAILABLE(macos(11.0), ios(14.0));
+- (MTLAccelerationStructureSizes)accelerationStructureSizesWithDescriptor:(MTLAccelerationStructureDescriptor *)descriptor API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 
-- (nullable id <MTLAccelerationStructure>)newAccelerationStructureWithSize:(NSUInteger)size API_AVAILABLE(macos(11.0), ios(14.0));
-- (nullable id <MTLAccelerationStructure>)newAccelerationStructureWithDescriptor:(MTLAccelerationStructureDescriptor *)descriptor API_AVAILABLE(macos(11.0), ios(14.0));
+- (nullable id <MTLAccelerationStructure>)newAccelerationStructureWithSize:(NSUInteger)size API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
+- (nullable id <MTLAccelerationStructure>)newAccelerationStructureWithDescriptor:(MTLAccelerationStructureDescriptor *)descriptor API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 
 
 /*!
@@ -1048,28 +1049,57 @@ typedef uint64_t MTLTimestamp;
  @abstract Query device support for using function pointers from compute pipelines.
  @return BOOL value. If YES, the device supports function pointers from compute pipelines. If NO, the device does not.
  */
-@property (readonly) BOOL supportsFunctionPointers API_AVAILABLE(macos(11.0), ios(14.0));
+@property (readonly) BOOL supportsFunctionPointers API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
 
 /*!
  @property supportsFunctionPointersFromRender
  @abstract Query device support for using function pointers from render pipeline stages.
  @return BOOL value. If YES, the device supports function pointers from render pipeline stages. If NO, the device does not.
  */
-@property (readonly) BOOL supportsFunctionPointersFromRender API_AVAILABLE(macos(12.0), ios(15.0));
+@property (readonly) BOOL supportsFunctionPointersFromRender API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @property supportsRaytracingFromRender
  @abstract Query device support for using ray tracing from render pipeline stages.
  @return BOOL value. If YES, the device supports ray tracing from render pipeline stages. If NO, the device does not.
  */
-@property (readonly) BOOL supportsRaytracingFromRender API_AVAILABLE(macos(12.0), ios(15.0));
+@property (readonly) BOOL supportsRaytracingFromRender API_AVAILABLE(macos(12.0), ios(15.0), tvos(16.0));
 
 /*!
  @property supportsPrimitiveMotionBlur
  @abstract Query device support for using ray tracing primitive motion blur.
  @return BOOL value. If YES, the device supports the primitive motion blur api. If NO, the device does not.
  */
-@property (readonly) BOOL supportsPrimitiveMotionBlur API_AVAILABLE(macos(11.0), ios(14.0));
+@property (readonly) BOOL supportsPrimitiveMotionBlur API_AVAILABLE(macos(11.0), ios(14.0), tvos(16.0));
+
+
+/*!
+ @property maximumConcurrentCompilationTaskCount
+ @abstract Returns the maximum count of concurrent executing compilation tasks.
+ @discussion The property returns a different value depending on the value of the property `shouldMaximizeConcurrentCompilation`.
+ */
+@property (readonly) NSUInteger maximumConcurrentCompilationTaskCount
+        API_AVAILABLE(macos(13.3), ios(26.0));
+
+/*!
+ @method newResidencySetWithDescriptor
+ @abstract Creates a new residency set with a descriptor.
+ */
+- (nullable id<MTLResidencySet>) newResidencySetWithDescriptor:(MTLResidencySetDescriptor *)desc
+                                            error:(NSError *__nullable*)error
+                                            API_AVAILABLE(macos(15.0), ios(18.0));
+
+
+/*!
+ @method functionHandleWithFunction:
+ @abstract Returns the function handle for a function that was compiled with MTLFunctionOptionPipelineIndependent and MTLFunctionOptionCompileToBinary.
+ */
+- (nullable id<MTLFunctionHandle>)functionHandleWithFunction:(id<MTLFunction>)function API_AVAILABLE(macos(26.0), ios(26.0));
+
+
+
+
+
 
 
 @end

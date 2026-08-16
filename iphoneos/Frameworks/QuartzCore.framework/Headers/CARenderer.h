@@ -1,8 +1,33 @@
 /* CoreAnimation - CARenderer.h
 
-   Copyright (c) 2007-2022, Apple Inc.
+   Copyright (c) 2007-2025, Apple Inc.
    All rights reserved. */
 
+/* This class lets an application manually drive the rendering of a
+ * layer tree into an OpenGL rendering context. This is _not_ the
+ * best solution for real-time output, use an NSView to host a layer
+ * tree for that.
+ *
+ * The contract between CARenderer and the provided OpenGL context is
+ * as follows:
+ *
+ * 1. the context should have an orthographic projection matrix and an
+ *    identity model-view matrix, such that vertex position (0,0) is in
+ *    the bottom left corner. (That is, window coordinates must match
+ *    vertex coordinates.)
+ *
+ *    Sample code to initialize the OpenGL context for a window of width
+ *    W and height H could be:
+ *
+ *      glViewport (0, 0, W, H);
+ *      glMatrixMode (GL_PROJECTION);
+ *      glLoadIdentity ();
+ *      glOrtho (0, W, 0, H, -1, 1);
+ *
+ * 2. all OpenGL state apart from the viewport and projection matrices
+ *    must have their default values when -render is called. On return
+ *    from the -render method, the default values will be preserved.
+ */
 
 #ifdef __OBJC__
 
@@ -13,22 +38,34 @@
 @class NSDictionary, CALayer;
 @protocol MTLTexture;
 
-NS_ASSUME_NONNULL_BEGIN
+NS_HEADER_AUDIT_BEGIN(nullability, sendability)
 
-API_AVAILABLE(macos(10.5), ios(2.0), watchos(2.0), tvos(9.0))
+API_AVAILABLE(macos(10.5), ios(2.0), tvos(9.0)) API_UNAVAILABLE(watchos)
 @interface CARenderer : NSObject
 {
 @private
   struct CARendererPriv *_priv;
 }
 
+/* Create a new renderer object. Its render target is the specified
+ * Core OpenGL context. 'dict' is an optional dictionary of parameters.  */
+
++ (CARenderer *)rendererWithCGLContext:(void *)ctx
+    options:(nullable NSDictionary *)dict
+#ifndef GL_SILENCE_DEPRECATION
+    API_DEPRECATED("OpenGL is deprecated. (Define GL_SILENCE_DEPRECATION to silence these warnings)",
+        macos(10.5, 10.14), macCatalyst(13.1, 13.1))
+#else
+    API_AVAILABLE(macos(10.5), macCatalyst(13.1))
+#endif
+    API_UNAVAILABLE(ios, tvos, watchos, visionos);
 
 /* Create a new renderer object. Its render target is the specified
  * texture. 'dict' is an optional dictionary of parameters.  */
 
 + (CARenderer *)rendererWithMTLTexture:(id<MTLTexture>)tex
     options:(nullable NSDictionary *)dict
-    API_AVAILABLE(macos(10.13), ios(11.0), watchos(4.0), tvos(11.0));
+    API_AVAILABLE(macos(10.13), ios(11.0), tvos(11.0)) API_UNAVAILABLE(watchos);
 
 /* The root layer associated with the renderer. */
 
@@ -79,7 +116,7 @@ API_AVAILABLE(macos(10.5), ios(2.0), watchos(2.0), tvos(9.0))
 /* The CGColorSpaceRef object defining the output color space. */
 
 CA_EXTERN NSString * const kCARendererColorSpace
-    API_AVAILABLE(macos(10.6), ios(2.0), watchos(2.0), tvos(9.0));
+    API_AVAILABLE(macos(10.6), ios(2.0), tvos(9.0)) API_UNAVAILABLE(watchos);
 
 /* The Metal Command Queue object against which to submit work.
  *
@@ -91,8 +128,8 @@ CA_EXTERN NSString * const kCARendererColorSpace
  * automatically commits and waitUntilScheduled. */
 
 CA_EXTERN NSString * const kCARendererMetalCommandQueue
-    API_AVAILABLE(macos(10.14), ios(12.0), watchos(5.0), tvos(12.0));
+    API_AVAILABLE(macos(10.14), ios(12.0), tvos(12.0)) API_UNAVAILABLE(watchos);
 
-NS_ASSUME_NONNULL_END
+NS_HEADER_AUDIT_END(nullability, sendability)
 
 #endif

@@ -1,11 +1,9 @@
 --- !tapi-tbd
 tbd-version:     4
-targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
 install-name:    '/System/Library/Frameworks/OpenGLES.framework/libCVMSPluginSupport.dylib'
 exports:
-  - targets:         [ i386-ios-simulator ]
-    symbols:         [ _cvmCancelFunctionPointerWrite, _cvmRequestFunctionPointerWrite ]
-  - targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
     symbols:         [ _cvmAddModularFunctionToCache, _cvmBuildModularFunctionDeferred, 
                        _cvmBuildModularFunctionSync, _cvmCancelFunctionPointerArrayWrite, 
                        _cvmCreateCVMObject, _cvmCreateHashMachine, _cvmCreateModularFunction, 

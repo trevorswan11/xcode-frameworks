@@ -1,22 +1,10 @@
 --- !tapi-tbd
 tbd-version:     4
-targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
 install-name:    '/System/Library/Frameworks/MetalKit.framework/MetalKit'
-current-version: 161
+current-version: 172.3
 exports:
-  - targets:         [ i386-ios-simulator ]
-    symbols:         [ _MTKTextureLoaderOptionCubeFromVerticalTexture, _MetalKitVersionNumber, 
-                       _MetalKitVersionString, _PVR3SizedFormat, __MTKModelErrorWithCode, 
-                       __MTKModelErrorWithCodeAndErrorString, __MTKModelErrorWithCodeAndUserInfo, 
-                       __mtkLinkedOSVersion, __mtkLinkedOnOrAfter, __newMTKTextureErrorWithCode, 
-                       __newMTKTextureErrorWithCodeAndErrorString, __newMTKTextureErrorWithCodeAndUserInfo, 
-                       _gCGColorSpaceModelString, _gCGImageAlphaString, _gCGImageBitmapByteOrder, 
-                       _gCGImageComponentTypeString, _gKTXFileIdentifier, _printIndices16, 
-                       _printIndices32, _reflectImage ]
-    objc-classes:    [ MTKMeshBufferHolder, MTKMeshBufferZone, MTKTextureLoaderData, 
-                       MTKTextureLoaderImageIO, MTKTextureLoaderKTX, MTKTextureLoaderMDL, 
-                       MTKTextureLoaderPVR, MTKTextureLoaderPVR3, MTKTextureUploader ]
-  - targets:         [ i386-ios-simulator, x86_64-ios-simulator, arm64-ios-simulator ]
+  - targets:         [ x86_64-ios-simulator, arm64-ios-simulator ]
     symbols:         [ _MTKMetalVertexDescriptorFromModelIO, _MTKMetalVertexDescriptorFromModelIOWithError, 
                        _MTKMetalVertexFormatFromModelIO, _MTKModelErrorDomain, _MTKModelErrorKey, 
                        _MTKModelIOVertexDescriptorFromMetal, _MTKModelIOVertexDescriptorFromMetalWithError, 

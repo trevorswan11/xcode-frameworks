@@ -14,6 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol MTLDevice;
 @protocol MTLCommandQueue;
 
+
 API_AVAILABLE(macos(10.13), ios(11.0))
 @protocol MTLCaptureScope <NSObject>
 
@@ -34,6 +35,7 @@ API_AVAILABLE(macos(10.13), ios(11.0))
 /** If set, this scope will only capture Metal commands from the associated command queue. Defaults to nil (all command queues from the associated device are captured).
  */
 @property (nullable, readonly, nonatomic) id<MTLCommandQueue> commandQueue;
+
 
 @end
 
